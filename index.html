@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Rose Made of Words</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #030204;
+  color: #f5c2d0;
+  font-family: Georgia, serif;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: .38;
+  pointer-events: none;
+}
+
+.scene {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  perspective: 900px;
+}
+
+.rose-wrap {
+  width: min(85vw, 430px);
+  height: min(85vw, 430px);
+  display: grid;
+  place-items: center;
+  animation: float 4s ease-in-out infinite;
+}
+
+.rose {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-style: preserve-3d;
+  animation: rotateRose 18s linear infinite;
+  filter: drop-shadow(0 0 15px #8f183b);
+}
+
+.petals {
+  transform-origin: 200px 200px;
+}
+
+.petal {
+  fill: #e85a80;
+  stroke: #8d173d;
+  stroke-width: 1.5;
+  opacity: .9;
+}
+
+.petal-text {
+  fill: #fff0f4;
+  font-family: Georgia, serif;
+  font-size: 9px;
+  letter-spacing: 1.1px;
+}
+
+.stem {
+  fill: none;
+  stroke: #477d55;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.leaf {
+  fill: #315d40;
+  stroke: #7eac78;
+  stroke-width: 2;
+}
+
+.message {
+  margin-top: -12px;
+  text-align: center;
+  text-shadow: 0 0 18px #a92c50;
+  z-index: 2;
+}
+
+.message h1 {
+  font-size: clamp(24px, 6vw, 38px);
+  font-weight: normal;
+  letter-spacing: 2px;
+  margin: 8px;
+}
+
+.message p {
+  color: #d78a9e;
+  letter-spacing: 4px;
+  font-size: 13px;
+  margin: 12px;
+}
+
+button {
+  margin-top: 20px;
+  padding: 10px 22px;
+  color: #f5c2d0;
+  background: #260a16;
+  border: 1px solid #9d3152;
+  border-radius: 30px;
+  cursor: pointer;
+}
+
+@keyframes rotateRose {
+  from { transform: rotateY(0deg) rotateX(12deg); }
+  to { transform: rotateY(360deg) rotateX(12deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="code"></canvas>
+
+<main class="scene">
+
+<div class="rose-wrap">
+<svg class="rose" viewBox="0 0 400 400"
+xmlns="http://www.w3.org/2000/svg">
+
+<defs>
+  <path id="petalShape"
+  d="M200 200 C130 150 140 65 200 35
+  C260 65 270 150 200 200Z"/>
+  <path id="innerShape"
+  d="M200 200 C155 165 165 100 200 75
+  C235 100 245 165 200 200Z"/>
+</defs>
+
+<path class="stem" d="M200 205 Q190 300 200 365"/>
+<path class="leaf" d="M196 285 Q115 235 95 285 Q145 330 196 285Z"/>
+<path class="leaf" d="M201 320 Q275 255 300 290 Q265 345 201 320Z"/>
+
+<g class="petals" id="petals"></g>
+</svg>
+</div>
+
+<div class="message">
+<h1>It's you, only you.</h1>
+<p>The only one.</p>
+<p>Come back.</p>
+<button onclick="toggleRose()">Pause the rose</button>
+</div>
+
+</main>
+
+<script>
+const group = document.getElementById("petals");
+
+for (let layer = 0; layer < 4; layer++) {
+  for (let i = 0; i < 9; i++) {
+    const angle = i * 40 + layer * 20;
+    const scale = 1 - layer * 0.16;
+
+    const petal = document.createElementNS(
+      "http://www.w3.org/2000/svg", "g"
+    );
+
+    petal.setAttribute(
+      "transform",
+      `rotate(${angle} 200 200) scale(${scale})`
+    );
+
+    const shape = document.createElementNS(
+      "http://www.w3.org/2000/svg", "use"
+    );
+
+    shape.setAttribute("href", layer < 2
+      ? "#petalShape" : "#innerShape");
+    shape.setAttribute("class", "petal");
+    petal.appendChild(shape);
+
+    for (let j = 0; j < 5; j++) {
+      const t = document.createElementNS(
+        "http://www.w3.org/2000/svg", "text"
+      );
+      t.setAttribute("x", 155);
+      t.setAttribute("y", 65 + j * 20);
+      t.setAttribute("class", "petal-text");
+      t.textContent = "I love you · I love you ·";
+      petal.appendChild(t);
+    }
+
+    group.appendChild(petal);
+  }
+}
+
+let paused = false;
+
+function toggleRose() {
+  paused = !paused;
+  document.querySelector(".rose").style.animationPlayState =
+    paused ? "paused" : "running";
+  document.querySelector("button").textContent =
+    paused ? "Resume the rose" : "Pause the rose";
+}
+
+// Animated coding background
+const canvas = document.getElementById("code");
+const ctx = canvas.getContext("2d");
+let drops = [];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  drops = Array(Math.ceil(canvas.width / 18)).fill(1);
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+function drawCode() {
+  ctx.fillStyle = "rgba(3,2,4,0.12)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#a52b50";
+  ctx.font = "12px monospace";
+
+  drops.forEach((y, i) => {
+    const chars = "ILOVEYOU{}<>01ROSE";
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(char, i * 18, y * 18);
+
+    if (y * 18 > canvas.height && Math.random() > 0.97) {
+      drops[i] = 0;
+    }
+    drops[i]++;
+  });
+
+  requestAnimationFrame(drawCode);
+}
+
+drawCode();
+</script>
+
+</body>
+</html>
